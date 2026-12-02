@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barril Dobrado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: vitrine escura da loja (preto + laranja da marca), foto real da fachada com pontos clicáveis, abas de ambientes, montador de pedido e mapa de localização. */
+:root{
+  --bg:#0b0b0d; --bg2:#101014; --surface:#17171c; --surface2:#202027; --fg:#f4f2ef; --muted:#aaa7b0; --line:#2c2c35;
+  --accent:#f47b20; --accent-ink:#111; --accent-text:#ff8f45; --glow:rgba(244,123,32,.20);
+  --map-bg:#101014; --map-block:#1b1b21; --map-road:#2b2b34; --map-green:#16241a; --map-label:#8f8c96;
+  --font-display:'Anton','Impact','Arial Narrow',sans-serif;
+  --font-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fs:1; --radius:18px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f6f4f2; --bg2:#eeebe7; --surface:#ffffff; --surface2:#f1eeea; --fg:#161418; --muted:#5b5860; --line:#dad6d0;
+    --accent-text:#b34400; --glow:rgba(244,123,32,.16);
+    --map-bg:#ebe7e2; --map-block:#fbfaf8; --map-road:#d9d4cd; --map-green:#d5e2cd; --map-label:#6f6b72;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f6f4f2; --bg2:#eeebe7; --surface:#ffffff; --surface2:#f1eeea; --fg:#161418; --muted:#5b5860; --line:#dad6d0;
+  --accent-text:#b34400; --glow:rgba(244,123,32,.16);
+  --map-bg:#ebe7e2; --map-block:#fbfaf8; --map-road:#d9d4cd; --map-green:#d5e2cd; --map-label:#6f6b72;
+  color-scheme:light;
+}
+:root[data-contrast="high"]{
+  --bg:#000; --bg2:#000; --surface:#0a0a0a; --surface2:#141414; --fg:#fff; --muted:#e6e6e6; --line:#fff;
+  --accent:#ffa347; --accent-text:#ffb066; --accent-ink:#000; color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{font-size:calc(16px * var(--fs));scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:1rem; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  overflow-x:hidden;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:60; background:var(--bg)}
+img{max-width:100%; display:block}
+a{color:inherit}
+h1,h2,h3{margin:0; font-weight:400}
+p{margin:0}
+.wrap{max-width:1180px; margin-inline:auto}
+main{overflow-x:clip}
+.env>*,.build>*,.where>*,.hero-grid>*{min-width:0}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+.skip{position:absolute; left:-999px; top:8px; background:var(--accent); color:var(--accent-ink); padding:10px 14px; border-radius:10px; z-index:100; font-weight:700}
+.skip:focus{left:16px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- header ---------- */
+header.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:50; margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px))) calc(-1 * max(16px, env(safe-area-inset-right,0px)));
+  padding-inline:max(16px, env(safe-area-inset-left,0px)) max(16px, env(safe-area-inset-right,0px));
+  background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
+.bar{display:flex; align-items:center; gap:16px; min-height:68px}
+.brand{display:flex; align-items:center; gap:12px; text-decoration:none; margin-right:auto}
+.brand img{width:44px; height:44px; border-radius:50%; object-fit:cover; background:#000; border:2px solid var(--accent)}
+.brand b{font-family:var(--font-display); font-weight:400; font-size:1.2rem; letter-spacing:.04em; text-transform:uppercase; line-height:1}
+.brand small{display:block; font-size:.66rem; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-top:3px}
+.burger{display:none; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:12px; width:46px; height:46px; cursor:pointer; align-items:center; justify-content:center}
+.burger svg{width:22px; height:22px}
+nav.main{display:flex; align-items:center; gap:4px}
+.group{position:relative}
+.dd-btn{font:inherit; font-weight:600; font-size:.95rem; background:none; color:var(--fg); border:0; padding:10px 14px; border-radius:999px; cursor:pointer; display:flex; align-items:center; gap:7px}
+.dd-btn:hover,.group.open>.dd-btn{background:var(--surface2)}
+.dd-btn svg{width:14px; height:14px; transition:transform .25s}
+.group.open .dd-btn svg{transform:rotate(180deg)}
+.dd-panel{display:none; position:absolute; top:calc(100% + 10px); left:0; min-width:250px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:8px; box-shadow:0 24px 48px rgba(0,0,0,.35); animation:drop .22s ease both}
+.group.open .dd-panel{display:block}
+@keyframes drop{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
+.dd-panel a{display:flex; flex-direction:column; text-decoration:none; padding:10px 12px; border-radius:10px}
+.dd-panel a:hover,.dd-panel a:focus-visible{background:var(--surface2)}
+.dd-panel a span{font-weight:600}
+.dd-panel a small{color:var(--muted); font-size:.82rem; line-height:1.35}
+.btn{font:inherit; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:14px 24px; border-radius:999px; border:2px solid transparent; cursor:pointer; transition:transform .2s, background .2s, box-shadow .2s}
+.btn svg{width:18px; height:18px}
+.btn-primary{background:var(--accent); color:var(--accent-ink); box-shadow:0 10px 28px var(--glow)}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 34px var(--glow)}
+.btn-ghost{background:transparent; color:var(--fg); border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--accent); color:var(--accent-text)}
+.btn-sm{padding:10px 18px; font-size:.92rem}
+
+@media (max-width:920px){
+  .burger{display:flex}
+  .bar .btn{display:none}
+  nav.main{display:none; position:absolute; left:0; right:0; top:100%; flex-direction:column; align-items:stretch; gap:0; background:var(--bg); border-bottom:1px solid var(--line);
+    padding:8px max(16px, env(safe-area-inset-right,0px)) 18px max(16px, env(safe-area-inset-left,0px)); max-height:calc(100dvh - 80px); overflow-y:auto}
+  header.top.nav-open nav.main{display:flex}
+  .dd-btn{width:100%; justify-content:space-between; border-radius:12px; padding:14px; font-size:1.05rem}
+  .dd-panel{position:static; box-shadow:none; border:0; background:var(--bg2); margin:2px 0 8px; animation:none}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative; padding-block:56px 40px; isolation:isolate}
+.hero::before{content:""; position:absolute; inset:-120px -40vw auto; height:620px; background:radial-gradient(closest-side, var(--glow), transparent 70%); z-index:-2; pointer-events:none}
+.bubbles{position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none}
+.bubbles i{position:absolute; bottom:-30px; border-radius:50%; border:1.5px solid var(--accent); opacity:0; animation:rise var(--t) linear var(--dl) infinite}
+@keyframes rise{0%{transform:translate(0,0) scale(.6); opacity:0}15%{opacity:.5}100%{transform:translate(var(--dx),-640px) scale(1); opacity:0}}
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center}
+.eyebrow{display:inline-flex; align-items:center; gap:10px; font-size:.78rem; letter-spacing:.2em; text-transform:uppercase; font-weight:600; color:var(--accent-text)}
+.eyebrow::before{content:""; width:28px; height:2px; background:var(--accent)}
+h1.display{font-family:var(--font-display); text-transform:uppercase; font-size:clamp(3.1rem, 9.5vw, 6.6rem); line-height:.95; letter-spacing:.01em; margin-block:16px 20px}
+h1.display em{font-style:normal; color:transparent; -webkit-text-stroke:2px var(--accent); background:linear-gradient(100deg, transparent 35%, var(--accent) 50%, transparent 65%) 0 0/250% 100% no-repeat; -webkit-background-clip:text; background-clip:text; animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,20%{background-position:130% 0}70%,100%{background-position:-60% 0}}
+.lead{font-size:1.18rem; color:var(--muted); max-width:34em}
+.cta-row{display:flex; flex-wrap:wrap; gap:12px; margin-block:28px 24px}
+.chips{display:flex; flex-wrap:wrap; gap:8px; padding:0; margin:0; list-style:none}
+.chips li{border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:6px 14px; font-size:.9rem; font-weight:500}
+
+.shot{position:relative; margin-block:8px 28px}
+.shot::before{content:""; position:absolute; inset:18px -14px -14px 18px; background:var(--accent); border-radius:var(--radius); transform:rotate(1.6deg); opacity:.95}
+.frame{position:relative; border-radius:var(--radius); overflow:hidden; background:#000; aspect-ratio:604/360; border:2px solid var(--bg)}
+.frame img{width:100%; height:100%; object-fit:cover}
+.hs{position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; border:0; background:var(--accent); color:var(--accent-ink); font:inherit; font-weight:700; cursor:pointer; display:grid; place-items:center; z-index:2}
+.hs::after{content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--accent); animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.7); opacity:.9}to{transform:scale(1.5); opacity:0}}
+.hs[aria-pressed="true"]{background:#fff}
+.hs svg{width:16px; height:16px}
+.hs-info{margin-top:36px; min-height:3.6em; display:flex; gap:12px; align-items:flex-start; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:.95rem}
+.hs-info b{color:var(--accent-text); white-space:nowrap}
+.badge{position:absolute; left:-22px; bottom:-30px; width:124px; height:124px; z-index:3}
+.badge svg{position:absolute; inset:0; width:100%; height:100%; animation:spin 22s linear infinite; background:#000; border-radius:50%}
+.badge text{fill:#fff; font-family:var(--font-body); font-weight:700; font-size:9.3px; letter-spacing:.14em}
+.badge img{position:absolute; inset:26px; width:calc(100% - 52px); height:calc(100% - 52px); border-radius:50%; object-fit:cover}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:920px){.hero-grid{grid-template-columns:1fr; gap:36px}.badge{width:100px; height:100px; left:-8px; bottom:-26px}.badge img{inset:21px; width:calc(100% - 42px); height:calc(100% - 42px)}}
+
+.ticker{margin-inline:calc(-1 * max(16px, env(safe-area-inset-left,0px))) calc(-1 * max(16px, env(safe-area-inset-right,0px))); overflow:hidden; background:var(--accent); color:var(--accent-ink); transform:rotate(-1deg); margin-block:28px 8px}
+.ticker div{display:flex; width:max-content; animation:slide 28s linear infinite}
+.ticker span{font-family:var(--font-display); text-transform:uppercase; font-size:1.5rem; letter-spacing:.06em; padding:12px 26px; white-space:nowrap}
+.ticker span::after{content:"✦"; margin-left:52px; font-size:1rem}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{padding-block:84px 24px; scroll-margin-top:84px}
+.sec-head{max-width:46em; margin-bottom:36px}
+h2.title{font-family:var(--font-display); text-transform:uppercase; font-size:clamp(2.2rem, 6vw, 3.8rem); line-height:1; margin-block:12px 14px}
+.sec-head p{color:var(--muted); font-size:1.08rem}
+
+.cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:18px; align-items:start}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; transition:transform .25s, border-color .25s; min-width:0}
+.card:hover{transform:translateY(-4px); border-color:var(--accent)}
+.ico{width:54px; height:54px; border-radius:16px; background:var(--glow); color:var(--accent-text); display:grid; place-items:center; margin-bottom:16px}
+.ico svg{width:28px; height:28px}
+.card h3{font-family:var(--font-display); text-transform:uppercase; font-size:1.55rem; letter-spacing:.02em; margin-bottom:6px}
+.card p{color:var(--muted)}
+details{margin-top:16px; border-top:1px solid var(--line); padding-top:12px}
+summary{cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--accent-text); padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+"; font-size:1.5rem; line-height:1; transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details .more{padding-top:8px; color:var(--fg); font-size:.97rem; animation:drop .3s ease both}
+.age{display:inline-block; margin-top:10px; font-size:.78rem; font-weight:700; letter-spacing:.08em; border:1.5px solid var(--accent); color:var(--accent-text); border-radius:8px; padding:2px 8px}
+
+/* ambientes */
+.env{display:grid; grid-template-columns:320px 1fr; gap:28px; align-items:start}
+.tabs{display:flex; flex-direction:column; gap:10px}
+.tab{font:inherit; text-align:left; background:var(--surface); color:var(--fg); border:1px solid var(--line); border-radius:16px; padding:14px 16px; cursor:pointer; display:flex; flex-direction:column; gap:2px; transition:border-color .2s, background .2s, transform .2s}
+.tab b{font-size:1.05rem}
+.tab span{color:var(--muted); font-size:.88rem; line-height:1.4}
+.tab:hover{transform:translateX(4px)}
+.tab[aria-selected="true"]{border-color:var(--accent); background:var(--glow)}
+.stage{position:relative; border-radius:var(--radius); overflow:hidden; background:#000; aspect-ratio:4/3; min-width:0}
+.stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.06); transition:opacity .6s, transform 1.2s}
+.stage img.on{opacity:1; transform:scale(1)}
+.cap{position:absolute; left:0; right:0; bottom:0; padding:60px 22px 20px; background:linear-gradient(transparent, rgba(0,0,0,.85)); color:#fff}
+.cap h3{font-family:var(--font-display); text-transform:uppercase; font-size:1.7rem; letter-spacing:.02em}
+.cap p{color:#e6e3e8; max-width:36em}
+@media (max-width:920px){.env{grid-template-columns:1fr}.tabs{flex-direction:row; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory}.tab{min-width:170px; scroll-snap-align:start}.tab span{display:none}.stage{aspect-ratio:1/1}}
+
+/* montador */
+.build{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:stretch}
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px; min-width:0}
+.panel h3{font-family:var(--font-display); text-transform:uppercase; font-size:1.4rem; margin-bottom:16px; letter-spacing:.02em}
+.stepper{display:flex; align-items:center; gap:14px; margin-bottom:22px}
+.stepper button{width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--surface2); color:var(--fg); font:inherit; font-size:1.4rem; cursor:pointer}
+.stepper button:hover{border-color:var(--accent)}
+.stepper output{font-family:var(--font-display); font-size:2.4rem; min-width:2ch; text-align:center; font-variant-numeric:tabular-nums}
+.stepper label{color:var(--muted)}
+.opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px}
+.opt{font:inherit; font-weight:600; background:var(--surface2); color:var(--fg); border:1.5px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; display:flex; align-items:center; gap:10px; text-align:left; transition:.2s}
+.opt svg{width:22px; height:22px; flex:none; color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent); background:var(--glow)}
+.opt[aria-pressed="true"] svg{color:var(--accent-text)}
+.msg{background:var(--bg2); border:1px dashed var(--line); border-radius:14px; padding:18px; font-size:1.05rem; min-height:7.5em}
+.actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+.note{color:var(--muted); font-size:.85rem; margin-top:14px}
+@media (max-width:920px){.build{grid-template-columns:1fr}}
+
+/* mapa */
+.where{display:grid; grid-template-columns:1.25fr .75fr; gap:24px; align-items:stretch}
+.map{position:relative; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:var(--map-bg); min-height:380px; min-width:0}
+.map svg{width:100%; height:100%; display:block; position:absolute; inset:0}
+.map .world{transform-origin:320px 190px; transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.zoom{position:absolute; right:14px; top:14px; display:flex; flex-direction:column; gap:8px; z-index:2}
+.zoom button{width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--fg); font:inherit; font-size:1.3rem; cursor:pointer}
+.zoom button:hover{border-color:var(--accent)}
+.tag{position:absolute; left:14px; bottom:14px; right:14px; z-index:2; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:color-mix(in srgb, var(--surface) 92%, transparent); border:1px solid var(--line); border-radius:14px; padding:10px 14px; font-size:.85rem; color:var(--muted)}
+.pin-pulse{transform-origin:center; transform-box:fill-box; animation:pinp 2.2s ease-out infinite}
+@keyframes pinp{from{transform:scale(.4); opacity:.8}to{transform:scale(2.4); opacity:0}}
+.info{display:flex; flex-direction:column; gap:14px}
+.row{display:flex; gap:14px; align-items:flex-start}
+.row .ico{width:44px; height:44px; border-radius:12px; margin:0; flex:none}
+.row .ico svg{width:22px; height:22px}
+.row small{display:block; color:var(--muted); font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; font-weight:600}
+.row p{font-weight:500}
+@media (max-width:920px){.where{grid-template-columns:1fr}.map{min-height:340px}}
+
+footer{margin-top:84px; padding-block:40px 110px; border-top:1px solid var(--line); display:grid; gap:16px; color:var(--muted); font-size:.92rem}
+footer .age-note{border:1px solid var(--line); background:var(--surface); border-radius:14px; padding:14px 16px; color:var(--fg)}
+footer a{color:var(--accent-text)}
+
+/* ---------- acessibilidade ---------- */
+.a11y{position:fixed; right:max(16px, env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); z-index:70}
+.a11y-fab{width:56px; height:56px; border-radius:50%; border:0; background:var(--accent); color:var(--accent-ink); cursor:pointer; display:grid; place-items:center; box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.a11y-fab svg{width:28px; height:28px}
+.a11y-panel{position:absolute; right:0; bottom:68px; width:min(300px, calc(100vw - 32px)); background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 24px 50px rgba(0,0,0,.45); display:none; animation:drop .22s ease both}
+.a11y.open .a11y-panel{display:block}
+.a11y-panel h3{font-family:var(--font-display); text-transform:uppercase; font-size:1.2rem; margin-bottom:12px}
+.a11y-panel .line{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line)}
+.mini{font:inherit; font-weight:700; background:var(--surface2); color:var(--fg); border:1px solid var(--line); border-radius:10px; min-width:42px; height:38px; padding:0 10px; cursor:pointer}
+.mini[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translate(-50%, 30px); background:var(--fg); color:var(--bg); padding:12px 20px; border-radius:999px; font-weight:600; opacity:0; pointer-events:none; transition:.3s; z-index:80}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+
+.rv{transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); transition-delay:var(--d,0s)}
+.rv.pre{opacity:0; transform:translateY(26px)}
+
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio" data-go="inicio" aria-label="Barril Dobrado, ir para o início">
+      <img src="img/logo.jpg" alt="Logo Barril Dobrado, coroa laranja sobre as letras B e D" width="44" height="44">
+      <span><b>Barril Dobrado</b><small>Distribuidora &amp; Tabacaria</small></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="main" id="menu" aria-label="Menu principal">
+      <div class="group">
+        <button class="dd-btn" aria-expanded="false">Início <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dd-panel">
+          <a href="#inicio" data-go="inicio"><span>Boas-vindas</span><small>Sua resenha começa aqui</small></a>
+          <a href="#fachada-interativa" data-go="fachada-interativa"><span>Interface da loja</span><small>Toque nos pontos da fachada</small></a>
+          <a href="#resenha" data-go="resenha"><span>Monte sua resenha</span><small>Escolha e envie sua mensagem</small></a>
+        </div>
+      </div>
+      <div class="group">
+        <button class="dd-btn" aria-expanded="false">O que tem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dd-panel">
+          <a href="#d-bebidas" data-go="d-bebidas" data-open="d-bebidas"><span>Bebidas geladas</span><small>Direto da geladeira</small></a>
+          <a href="#d-gelo" data-go="d-gelo" data-open="d-gelo"><span>Gelo</span><small>Para a sua resenha</small></a>
+          <a href="#d-tabacaria" data-go="d-tabacaria" data-open="d-tabacaria"><span>Tabacaria</span><small>Somente maiores de 18 anos</small></a>
+          <a href="#d-mesas" data-go="d-mesas" data-open="d-mesas"><span>Resenha no local</span><small>Mesas ao ar livre</small></a>
+        </div>
+      </div>
+      <div class="group">
+        <button class="dd-btn" aria-expanded="false">Estrutura <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dd-panel">
+          <a href="#ambientes" data-go="ambientes" data-tab="0"><span>Fachada</span><small>Laranja e preta, fácil de achar</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="1"><span>Entrada e sombra</span><small>Árvore, varanda e corrimão</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="2"><span>Mesas e cadeiras</span><small>Espaço para ficar à vontade</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="3"><span>Decoração</span><small>Clima de festa</small></a>
+        </div>
+      </div>
+      <div class="group">
+        <button class="dd-btn" aria-expanded="false">Como chegar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="dd-panel">
+          <a href="#mapa" data-go="mapa"><span>Mapa</span><small>Veja onde fica</small></a>
+          <a href="#mapa" data-go="endereco"><span>Endereço e contato</span><small>QN 15B, Riacho Fundo II</small></a>
+          <a class="route" href="https://www.google.com/maps/dir/?api=1&destination=Barril+Dobrado+QN+15B+Riacho+Fundo+II+Bras%C3%ADlia+DF" target="_blank" rel="noopener"><span>Traçar rota</span><small>Abre no Google Maps</small></a>
+        </div>
+      </div>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="#mapa" data-go="mapa">Como chegar</a>
+  </div>
+</header>
+
+<main id="conteudo" class="wrap">
+
+  <!-- INÍCIO -->
+  <section class="hero" id="inicio" style="padding-top:56px; scroll-margin-top:90px">
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Riacho Fundo II · Brasília, DF</span>
+        <h1 class="display">Sua <em>resenha</em> começa aqui.</h1>
+        <p class="lead">Bebidas geladas, gelo e tabacaria com mesas ao ar livre, à sombra. Passe na QN 15B, escolha sua gelada e fique à vontade.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#mapa" data-go="mapa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Como chegar
+          </a>
+          <a class="btn btn-ghost" href="#resenha" data-go="resenha">Monte sua resenha</a>
+        </div>
+        <ul class="chips" aria-label="Destaques">
+          <li>Bebidas geladas</li><li>Gelo</li><li>Tabacaria</li><li>Mesas ao ar livre</li>
+        </ul>
+      </div>
+
+      <div id="fachada-interativa">
+        <div class="shot">
+          <div class="frame">
+            <img src="img/fachada.jpg" alt="Fachada laranja da loja Barril Dobrado com letreiro preto, vitrine e mesas na varanda" width="1208" height="720">
+            <button class="hs" style="left:50%; top:16%" data-i="0" aria-pressed="true" aria-label="Letreiro">1</button>
+            <button class="hs" style="left:51%; top:56%" data-i="1" aria-pressed="false" aria-label="Vitrine e balcão">2</button>
+            <button class="hs" style="left:30%; top:73%" data-i="2" aria-pressed="false" aria-label="Mesas e cadeiras">3</button>
+            <button class="hs" style="left:66%; top:90%" data-i="3" aria-pressed="false" aria-label="Escada de entrada">4</button>
+          </div>
+          <div class="badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><defs><path id="ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text><textPath href="#ring" textLength="284" lengthAdjust="spacing">BEBIDAS • GELO • TABACARIA • RESENHA • </textPath></text></svg>
+            <img src="img/logo.jpg" alt="">
+          </div>
+        </div>
+        <div class="hs-info" aria-live="polite"><b id="hsT">1 · Letreiro</b><span id="hsD">Preto com a coroa da marca e o lema “Sua resenha começa aqui!”. Dá para ver de longe.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div>
+    <span>Bebidas geladas</span><span>Gelo</span><span>Tabacaria</span><span>Resenha</span><span>Qualidade e preço justo</span>
+    <span>Bebidas geladas</span><span>Gelo</span><span>Tabacaria</span><span>Resenha</span><span>Qualidade e preço justo</span>
+  </div></div>
+
+  <!-- O QUE TEM -->
+  <section id="servicos">
+    <div class="sec-head rv">
+      <span class="eyebrow">O que tem na loja</span>
+      <h2 class="title">Tudo para a sua resenha</h2>
+      <p>Abra cada item para ver como funciona. A disponibilidade muda ao longo do dia, então vale confirmar com a loja.</p>
+    </div>
+    <div class="cards">
+      <article class="card rv" style="--d:0s">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/><path d="M8 14h8"/></svg></div>
+        <h3>Bebidas geladas</h3>
+        <p>Cervejas, refrigerantes e outras bebidas para abrir na hora.</p>
+        <details id="d-bebidas"><summary>Como funciona</summary><div class="more">Escolha no balcão ou pergunte pelas opções do dia no Instagram da loja. A promessa da casa é qualidade e preço justo.</div></details>
+      </article>
+      <article class="card rv" style="--d:.08s">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></div>
+        <h3>Gelo</h3>
+        <p>Gelo para manter tudo no ponto, do churrasco à confraternização.</p>
+        <details id="d-gelo"><summary>Como funciona</summary><div class="more">Peça junto com as bebidas e leve tudo de uma vez. Para uma quantidade maior, avise a loja antes de passar.</div></details>
+      </article>
+      <article class="card rv" style="--d:.16s">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c0-3.5 3.5-3.5 3.5-7S8 10.5 8 7M15 21c0-3.5 3.5-3.5 3.5-7S15 10.5 15 7"/></svg></div>
+        <h3>Tabacaria</h3>
+        <p>Produtos de tabacaria para quem já tem 18 anos ou mais.</p>
+        <span class="age">+18</span>
+        <details id="d-tabacaria"><summary>Como funciona</summary><div class="more">A venda é proibida para menores de 18 anos. Pode ser que a loja peça um documento com foto no balcão.</div></details>
+      </article>
+      <article class="card rv" style="--d:.24s">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16M6 10v10M18 10v10M8 10V4h8v6"/></svg></div>
+        <h3>Resenha no local</h3>
+        <p>Mesas na área externa, com sombra de árvore e clima tranquilo.</p>
+        <details id="d-mesas"><summary>Como funciona</summary><div class="more">Escolha uma mesa, peça sua gelada e fique o tempo que quiser. Chegou em grupo? Use o montador abaixo para avisar a loja.</div></details>
+      </article>
+    </div>
+  </section>
+
+  <!-- ESTRUTURA E AMBIENTES -->
+  <section id="ambientes">
+    <div class="sec-head rv">
+      <span class="eyebrow">Estrutura e ambientes</span>
+      <h2 class="title">Um cantinho para ficar</h2>
+      <p>Escolha um ambiente para ver como é por aí.</p>
+    </div>
+    <div class="env rv">
+      <div class="tabs" role="tablist" aria-label="Ambientes da loja" aria-orientation="vertical" id="tabs">
+        <button class="tab" role="tab" id="t0" aria-selected="true" aria-controls="stage"><b>Fachada</b><span>Laranja e preta, fácil de achar</span></button>
+        <button class="tab" role="tab" id="t1" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Entrada e sombra</b><span>Árvore, varanda e corrimão</span></button>
+        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Mesas e cadeiras</b><span>Espaço para ficar à vontade</span></button>
+        <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Decoração</b><span>Clima de festa</span></button>
+      </div>
+      <div class="stage" id="stage" role="tabpanel" aria-live="polite">
+        <img class="on" src="img/fachada.jpg" alt="Fachada da loja com letreiro preto e paredes laranja">
+        <img src="img/entrada.jpg" alt="Entrada da loja à sombra de uma árvore, com placa Estamos funcionando" loading="lazy">
+        <img src="img/mesas.jpg" alt="Cliente sentado em uma mesa na varanda da loja" loading="lazy">
+        <img src="img/decoracao.jpg" alt="Entrada da loja decorada com balões laranja e pretos" loading="lazy">
+        <div class="cap"><h3 id="capT">Fachada</h3><p id="capD">O letreiro preto com a coroa da marca e as paredes laranja deixam a loja fácil de achar na QN 15B.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONTE SUA RESENHA -->
+  <section id="resenha">
+    <div class="sec-head rv">
+      <span class="eyebrow">Monte sua resenha</span>
+      <h2 class="title">Diga o que você quer</h2>
+      <p>Escolha quantas pessoas vão e o que precisa. A mensagem fica pronta para você copiar e mandar para a loja.</p>
+    </div>
+    <div class="build rv">
+      <div class="panel">
+        <h3>Sua resenha</h3>
+        <div class="stepper">
+          <button id="minus" aria-label="Menos uma pessoa">−</button>
+          <output id="n" aria-live="polite">4</output>
+          <button id="plus" aria-label="Mais uma pessoa">+</button>
+          <label>pessoas</label>
+        </div>
+        <div class="opts" role="group" aria-label="O que você quer">
+          <button class="opt" data-k="bebidas" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/></svg>Bebidas geladas</button>
+          <button class="opt" data-k="gelo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Gelo</button>
+          <button class="opt" data-k="tabacaria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c0-3.5 3.5-3.5 3.5-7S8 10.5 8 7M15 21c0-3.5 3.5-3.5 3.5-7S15 10.5 15 7"/></svg>Tabacaria (+18)</button>
+          <button class="opt" data-k="mesa" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16M6 10v10M18 10v10M8 10V4h8v6"/></svg>Mesa no local</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Mensagem pronta</h3>
+        <div class="msg" id="msg" aria-live="polite"></div>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" id="copy">Copiar mensagem</button>
+          <a class="btn btn-ghost btn-sm" id="wa" href="#" target="_blank" rel="noopener" hidden>Enviar no WhatsApp</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.instagram.com/barrildobrado.df/" target="_blank" rel="noopener">Abrir Instagram</a>
+        </div>
+        <p class="note">Copie e cole no direct do Instagram @barrildobrado.df. Cada pedido é confirmado pela loja.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="mapa">
+    <div class="sec-head rv">
+      <span class="eyebrow">Localização</span>
+      <h2 class="title">Venha nos visitar</h2>
+      <p>Estamos na QN 15B, na 1ª Etapa do Riacho Fundo II, em Brasília.</p>
+    </div>
+    <div class="where rv">
+      <div class="map" id="map">
+        <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa ilustrativo com a Barril Dobrado na QN 15B, Riacho Fundo II">
+          <g class="world" id="world">
+            <rect x="-400" y="-300" width="1440" height="1000" fill="var(--map-bg)"/>
+            <rect x="40" y="40" width="190" height="110" rx="14" fill="var(--map-block)"/>
+            <rect x="40" y="210" width="190" height="150" rx="14" fill="var(--map-block)"/>
+            <rect x="410" y="40" width="190" height="110" rx="14" fill="var(--map-block)"/>
+            <rect x="410" y="230" width="190" height="130" rx="14" fill="var(--map-block)"/>
+            <rect x="270" y="40" width="100" height="110" rx="14" fill="var(--map-green)"/>
+            <rect x="270" y="230" width="100" height="130" rx="14" fill="var(--map-block)"/>
+            <rect x="-400" y="168" width="1440" height="44" fill="var(--map-road)"/>
+            <rect x="232" y="-300" width="36" height="1000" fill="var(--map-road)"/>
+            <rect x="372" y="-300" width="36" height="1000" fill="var(--map-road)"/>
+            <g stroke="var(--map-bg)" stroke-width="2" stroke-dasharray="14 12"><line x1="-400" y1="190" x2="1040" y2="190"/></g>
+            <text x="64" y="186" font-size="13" font-weight="700" letter-spacing="2" fill="var(--map-label)" font-family="Barlow, sans-serif">QN 15B</text>
+            <text x="56" y="100" font-size="12" letter-spacing="3" fill="var(--map-label)" font-family="Barlow, sans-serif">RIACHO FUNDO II</text>
+            <text x="276" y="100" font-size="11" letter-spacing="2" fill="var(--map-label)" font-family="Barlow, sans-serif">PRAÇA</text>
+            <g transform="translate(320,190)">
+              <circle class="pin-pulse" r="14" fill="var(--accent)"/>
+              <circle class="pin-pulse" r="14" fill="var(--accent)" style="animation-delay:1.1s"/>
+              <path d="M0 -6 c-11 0 -18 8 -18 17 c0 12 18 28 18 28 s18 -16 18 -28 c0 -9 -7 -17 -18 -17z" transform="translate(0,-34)" fill="var(--accent)" stroke="#111" stroke-width="2"/>
+              <circle cx="0" cy="-23" r="7" fill="#111"/>
+            </g>
+          </g>
+        </svg>
+        <div class="zoom"><button id="zin" aria-label="Aproximar mapa">+</button><button id="zout" aria-label="Afastar mapa">−</button></div>
+        <div class="tag"><span>Mapa ilustrativo da região</span><a href="https://www.google.com/maps/search/?api=1&query=Barril+Dobrado+QN+15B+Riacho+Fundo+II+Bras%C3%ADlia+DF" target="_blank" rel="noopener" style="color:var(--accent-text); font-weight:700">Abrir no Google Maps ↗</a></div>
+      </div>
+      <div class="info" id="endereco">
+        <div class="panel info">
+          <div class="row"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+            <div><small>Endereço</small><p id="addr">Riacho Fundo II, 1ª Etapa, QN 15B, Brasília, DF, 71881-320</p></div></div>
+          <div class="row"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/></svg></div>
+            <div><small>Tipo</small><p>Bar com tabacaria, bebidas e gelo</p></div></div>
+          <div class="row" id="hoursRow" hidden><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div><small>Horário</small><p id="hours"></p></div></div>
+          <div class="row"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></div>
+            <div><small>Instagram</small><p><a href="https://www.instagram.com/barrildobrado.df/" target="_blank" rel="noopener">@barrildobrado.df</a></p></div></div>
+          <div class="actions">
+            <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=Barril+Dobrado+QN+15B+Riacho+Fundo+II+Bras%C3%ADlia+DF" target="_blank" rel="noopener">Traçar rota</a>
+            <button class="btn btn-ghost btn-sm" id="copyAddr">Copiar endereço</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="age-note"><b>+18.</b> Venda de bebidas alcoólicas e produtos de tabacaria proibida para menores de 18 anos. Se beber, não dirija. Aprecie com moderação.</div>
+  <p>© Barril Dobrado Distribuidora e Tabacaria · Riacho Fundo II, Brasília, DF</p>
+</footer>
+
+<div class="a11y" id="a11y">
+  <button class="a11y-fab" id="a11yBtn" aria-expanded="false" aria-controls="a11yPanel" aria-label="Opções de acessibilidade">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5M12 15l-3 6M12 15l3 6"/></svg>
+  </button>
+  <div class="a11y-panel" id="a11yPanel" role="dialog" aria-label="Acessibilidade">
+    <h3>Acessibilidade</h3>
+    <div class="line"><span>Tamanho do texto</span><span><button class="mini" id="fsDown" aria-label="Diminuir texto">A−</button> <button class="mini" id="fsUp" aria-label="Aumentar texto">A+</button></span></div>
+    <div class="line"><span>Alto contraste</span><button class="mini" id="hc" aria-pressed="false">Ligar</button></div>
+    <div class="line"><span>Reduzir animações</span><button class="mini" id="mo" aria-pressed="false">Ligar</button></div>
+    <div class="line"><span>Tema</span><button class="mini" id="th" aria-label="Alternar tema claro e escuro">Auto</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CONFIG = { whatsapp: "", hours: "" }; // preencha: whatsapp "5561999999999" e hours "Seg a Dom, 8h às 23h"
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduced=()=>root.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT; function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),2200)}
+async function copy(text,ok){
+  try{await navigator.clipboard.writeText(text); toast(ok)}
+  catch(e){const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); let done=false; try{done=document.execCommand('copy')}catch(_){} ta.remove(); toast(done?ok:'Selecione o texto e copie manualmente')}
+}
+
+/* ----- acessibilidade ----- */
+let fs=parseFloat(store.get('bd-fs')||'1'), hc=store.get('bd-hc')==='1', mo=store.get('bd-mo')==='1', th=store.get('bd-th')||'auto';
+function applyPrefs(){
+  root.style.setProperty('--fs',fs);
+  hc?root.setAttribute('data-contrast','high'):root.removeAttribute('data-contrast');
+  mo?root.setAttribute('data-motion','off'):root.removeAttribute('data-motion');
+  th==='auto'?root.removeAttribute('data-theme'):root.setAttribute('data-theme',th);
+  $('#hc').setAttribute('aria-pressed',hc); $('#hc').textContent=hc?'Ligado':'Ligar';
+  $('#mo').setAttribute('aria-pressed',mo); $('#mo').textContent=mo?'Ligado':'Ligar';
+  $('#th').textContent={auto:'Auto',dark:'Escuro',light:'Claro'}[th];
+  store.set('bd-fs',fs); store.set('bd-hc',hc?'1':'0'); store.set('bd-mo',mo?'1':'0'); store.set('bd-th',th);
+}
+$('#fsUp').onclick=()=>{fs=Math.min(1.5,+(fs+.125).toFixed(3)); applyPrefs()};
+$('#fsDown').onclick=()=>{fs=Math.max(.875,+(fs-.125).toFixed(3)); applyPrefs()};
+$('#hc').onclick=()=>{hc=!hc; applyPrefs()};
+$('#mo').onclick=()=>{mo=!mo; applyPrefs(); makeBubbles()};
+$('#th').onclick=()=>{th={auto:'dark',dark:'light',light:'auto'}[th]; applyPrefs()};
+$('#a11yBtn').onclick=e=>{e.stopPropagation(); const o=$('#a11y').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded',o)};
+$('#a11yPanel').onclick=e=>e.stopPropagation();
+
+/* ----- menu ----- */
+const header=$('#top');
+function closeGroups(){$$('.group').forEach(g=>{g.classList.remove('open'); $('.dd-btn',g).setAttribute('aria-expanded','false')})}
+function closeAll(){closeGroups(); header.classList.remove('nav-open'); $('#burger').setAttribute('aria-expanded','false'); $('#a11y').classList.remove('open'); $('#a11yBtn').setAttribute('aria-expanded','false')}
+$$('.dd-btn').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation(); const g=b.parentElement, was=g.classList.contains('open'); closeGroups(); $('#a11y').classList.remove('open');
+  g.classList.toggle('open',!was); b.setAttribute('aria-expanded',!was);
+}));
+$('#burger').onclick=e=>{e.stopPropagation(); const o=header.classList.toggle('nav-open'); e.currentTarget.setAttribute('aria-expanded',o); e.currentTarget.setAttribute('aria-label',o?'Fechar menu':'Abrir menu'); if(!o)closeGroups()};
+document.addEventListener('click',closeAll);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+function go(id,opts={}){
+  if(opts.tab!==undefined)setTab(+opts.tab);
+  if(opts.open){const d=$('#'+opts.open); if(d)d.open=true}
+  const el=$('#'+id); if(el)el.scrollIntoView({behavior:reduced()?'auto':'smooth',block:id.startsWith('d-')?'center':'start'});
+  closeAll();
+}
+$$('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); go(a.dataset.go,{tab:a.dataset.tab,open:a.dataset.open})}));
+
+/* ----- bolhas ----- */
+function makeBubbles(){
+  const box=$('#bubbles'); box.innerHTML=''; if(reduced())return;
+  for(let i=0;i<16;i++){
+    const b=document.createElement('i'), s=6+Math.random()*18;
+    b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;--t:${7+Math.random()*7}s;--dl:${-Math.random()*12}s;--dx:${(Math.random()-.5)*60}px`;
+    box.appendChild(b);
+  }
+}
+makeBubbles();
+
+/* ----- hotspots da fachada ----- */
+const HS=[
+ ['1 · Letreiro','Preto com a coroa da marca e o lema “Sua resenha começa aqui!”. Dá para ver de longe.'],
+ ['2 · Vitrine e balcão','Pelo vidro você já vê as prateleiras e a geladeira. É aqui que você faz o pedido.'],
+ ['3 · Mesas e cadeiras','Cadeiras na varanda para tomar sua gelada com calma e boa companhia.'],
+ ['4 · Escada de entrada','Alguns degraus com corrimão levam até a varanda e a porta da loja.']
+];
+$$('.hs').forEach(b=>b.addEventListener('click',()=>{
+  const i=+b.dataset.i; $$('.hs').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#hsT').textContent=HS[i][0]; $('#hsD').textContent=HS[i][1];
+}));
+
+/* ----- ambientes (abas) ----- */
+const ENV=[
+ ['Fachada','O letreiro preto com a coroa da marca e as paredes laranja deixam a loja fácil de achar na QN 15B.'],
+ ['Entrada e sombra','Uma árvore faz sombra na frente da loja. Tem corrimão na escada e uma placa avisando quando estamos funcionando.'],
+ ['Mesas e cadeiras','Mesas na varanda para quem quer ficar, conversar e tomar a gelada sem pressa.'],
+ ['Decoração','Balões laranja e pretos nas cores da marca. Um clima de festa para qualquer dia.']
+];
+const tabs=$$('.tab'), imgs=$$('.stage img');
+function setTab(i,focus){
+  tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i); t.tabIndex=k===i?0:-1});
+  imgs.forEach((im,k)=>im.classList.toggle('on',k===i));
+  $('#capT').textContent=ENV[i][0]; $('#capD').textContent=ENV[i][1];
+  if(focus)tabs[i].focus();
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>setTab(i));
+  t.addEventListener('keydown',e=>{
+    const n=tabs.length; let j=null;
+    if(e.key==='ArrowDown'||e.key==='ArrowRight')j=(i+1)%n;
+    if(e.key==='ArrowUp'||e.key==='ArrowLeft')j=(i-1+n)%n;
+    if(e.key==='Home')j=0; if(e.key==='End')j=n-1;
+    if(j!==null){e.preventDefault(); setTab(j,true)}
+  });
+});
+let auto=setInterval(()=>{ if(reduced()||document.hidden)return; const cur=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true'); setTab((cur+1)%tabs.length)},6500);
+$('#ambientes').addEventListener('pointerdown',()=>clearInterval(auto),{once:true});
+$('#ambientes').addEventListener('keydown',()=>clearInterval(auto),{once:true});
+
+/* ----- montador ----- */
+let people=4; const pick={bebidas:true,gelo:true,tabacaria:false,mesa:true};
+function msg(){
+  const l=[]; if(pick.bebidas)l.push('bebidas geladas'); if(pick.gelo)l.push('gelo'); if(pick.tabacaria)l.push('produtos de tabacaria (somos maiores de 18 anos)'); if(pick.mesa)l.push('uma mesa no local');
+  const list=l.length?l.slice(0,-1).join(', ')+(l.length>1?' e ':'')+l[l.length-1]:'saber o que vocês têm hoje';
+  return `Oi, Barril Dobrado! Somos ${people} ${people===1?'pessoa':'pessoas'} e queremos ${list}. Vocês têm disponível agora?`;
+}
+function renderMsg(){
+  $('#n').textContent=people; const t=msg(); $('#msg').textContent=t;
+  if(CONFIG.whatsapp){const a=$('#wa'); a.hidden=false; a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`}
+}
+$('#minus').onclick=()=>{people=Math.max(1,people-1); renderMsg()};
+$('#plus').onclick=()=>{people=Math.min(40,people+1); renderMsg()};
+$$('.opt').forEach(o=>o.addEventListener('click',()=>{const k=o.dataset.k; pick[k]=!pick[k]; o.setAttribute('aria-pressed',pick[k]); renderMsg()}));
+$('#copy').onclick=()=>copy(msg(),'Mensagem copiada');
+renderMsg();
+
+/* ----- mapa ----- */
+let z=1; const world=$('#world');
+function zoom(d){z=Math.min(2.6,Math.max(.8,+(z+d).toFixed(2))); world.style.transform=`scale(${z})`}
+$('#zin').onclick=()=>zoom(.4); $('#zout').onclick=()=>zoom(-.4);
+$('#copyAddr').onclick=()=>copy($('#addr').textContent,'Endereço copiado');
+if(CONFIG.hours){$('#hoursRow').hidden=false; $('#hours').textContent=CONFIG.hours}
+
+/* ----- revelar ao rolar ----- */
+(function(){
+  const els=$$('.rv'); const vh=innerHeight;
+  const below=els.filter(el=>el.getBoundingClientRect().top>vh*0.92);
+  if(!('IntersectionObserver' in window))return;
+  below.forEach(el=>el.classList.add('pre'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre'); io.unobserve(e.target)}}),{threshold:.08});
+  below.forEach(el=>io.observe(el));
+  setTimeout(()=>below.forEach(el=>el.classList.remove('pre')),6000);
+})();
+
+applyPrefs();
+</script>
+
+</body>
+</html>
