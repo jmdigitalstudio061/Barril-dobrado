@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barril Dobrado</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Barril Dobrado Distribuidora e Tabacaria no Riacho Fundo II, Brasília-DF. Bebidas geladas, gelo, tabacaria e mesas ao ar livre. Sua resenha começa aqui!">
@@ -173,13 +177,13 @@ details .more{padding-top:8px; color:var(--fg); font-size:.97rem; animation:drop
 .tab span{color:var(--muted); font-size:.88rem; line-height:1.4}
 .tab:hover{transform:translateX(4px)}
 .tab[aria-selected="true"]{border-color:var(--accent); background:var(--glow)}
-.stage{position:relative; border-radius:var(--radius); overflow:hidden; background:#000; aspect-ratio:4/3; min-width:0}
+.stage{position:relative; border-radius:var(--radius); overflow:hidden; background:#000; aspect-ratio:3/2; min-width:0}
 .stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.06); transition:opacity .6s, transform 1.2s}
 .stage img.on{opacity:1; transform:scale(1)}
 .cap{position:absolute; left:0; right:0; bottom:0; padding:60px 22px 20px; background:linear-gradient(transparent, rgba(0,0,0,.85)); color:#fff}
 .cap h3{font-family:var(--font-display); text-transform:uppercase; font-size:1.7rem; letter-spacing:.02em}
 .cap p{color:#e6e3e8; max-width:36em}
-@media (max-width:920px){.env{grid-template-columns:1fr}.tabs{flex-direction:row; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory}.tab{min-width:170px; scroll-snap-align:start}.tab span{display:none}.stage{aspect-ratio:1/1}}
+@media (max-width:920px){.env{grid-template-columns:1fr}.tabs{flex-direction:row; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory}.tab{min-width:170px; scroll-snap-align:start}.tab span{display:none}.stage{aspect-ratio:4/3}}
 
 /* montador */
 .build{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:stretch}
@@ -265,6 +269,7 @@ footer a{color:var(--accent-text)}
 .vctl:hover{background:rgba(0,0,0,.75)}
 .fac{display:grid; grid-template-columns:1.3fr .7fr; gap:32px; align-items:center}
 .fac .shot{margin-block:8px 14px}
+.fac .frame{aspect-ratio:3/2}
 .fac .hs-info{margin-top:0; flex-direction:column; gap:8px; padding:22px; font-size:1.05rem; min-height:0}
 .fac .hs-info b{font-family:var(--font-display); text-transform:uppercase; font-size:1.4rem; font-weight:400; letter-spacing:.02em}
 @media (max-width:920px){.fac{grid-template-columns:1fr; gap:24px}}
@@ -291,6 +296,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   *, *::before, *::after{animation:none !important; transition:none !important; scroll-behavior:auto !important}
 }
 </style>
+</head>
+<body>
 
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 
@@ -325,10 +332,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
       <div class="group">
         <button class="dd-btn" aria-expanded="false">Estrutura <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="dd-panel">
-          <a href="#ambientes" data-go="ambientes" data-tab="0"><span>Fachada</span><small>Laranja e preta, fácil de achar</small></a>
-          <a href="#ambientes" data-go="ambientes" data-tab="1"><span>Entrada e sombra</span><small>Árvore, varanda e corrimão</small></a>
-          <a href="#ambientes" data-go="ambientes" data-tab="2"><span>Mesas e cadeiras</span><small>Espaço para ficar à vontade</small></a>
-          <a href="#ambientes" data-go="ambientes" data-tab="3"><span>Decoração</span><small>Clima de festa</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="0"><span>Fachada</span><small>Esquina laranja e preta, fácil de achar</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="1"><span>Letreiro e sombra</span><small>Letreiro grande e árvores na calçada</small></a>
+          <a href="#ambientes" data-go="ambientes" data-tab="2"><span>Logo e endereço</span><small>Placa azul da QN 15B, Conjunto 3</small></a>
         </div>
       </div>
       <div class="group">
@@ -395,11 +401,11 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
     <div class="fac rv">
       <div class="shot">
         <div class="frame">
-            <img src="img/fachada.jpg" alt="Fachada laranja da loja Barril Dobrado com letreiro preto, vitrine e mesas na varanda" width="1208" height="720">
-            <button class="hs" style="left:50%; top:16%" data-i="0" aria-pressed="true" aria-label="Letreiro">1</button>
-            <button class="hs" style="left:51%; top:56%" data-i="1" aria-pressed="false" aria-label="Vitrine e balcão">2</button>
-            <button class="hs" style="left:30%; top:73%" data-i="2" aria-pressed="false" aria-label="Mesas e cadeiras">3</button>
-            <button class="hs" style="left:66%; top:90%" data-i="3" aria-pressed="false" aria-label="Escada de entrada">4</button>
+            <img src="img/fachada.jpg" alt="Esquina da loja Barril Dobrado na QN 15B, com letreiro preto, paredes laranja, vitrine e escada de entrada" width="1600" height="1068">
+            <button class="hs" style="left:34%; top:16%" data-i="0" aria-pressed="true" aria-label="Letreiro">1</button>
+            <button class="hs" style="left:46%; top:40%" data-i="1" aria-pressed="false" aria-label="Vitrine e balcão">2</button>
+            <button class="hs" style="left:59%; top:34%" data-i="2" aria-pressed="false" aria-label="Placa da QN 15B">3</button>
+            <button class="hs" style="left:41%; top:64%" data-i="3" aria-pressed="false" aria-label="Escada de entrada">4</button>
           </div>
       </div>
       <div class="hs-info" aria-live="polite"><b id="hsT">1 · Letreiro</b><span id="hsD">Preto com a coroa da marca e o lema “Sua resenha começa aqui!”. Dá para ver de longe.</span></div>
@@ -451,17 +457,15 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
     </div>
     <div class="env rv">
       <div class="tabs" role="tablist" aria-label="Ambientes da loja" aria-orientation="vertical" id="tabs">
-        <button class="tab" role="tab" id="t0" aria-selected="true" aria-controls="stage"><b>Fachada</b><span>Laranja e preta, fácil de achar</span></button>
-        <button class="tab" role="tab" id="t1" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Entrada e sombra</b><span>Árvore, varanda e corrimão</span></button>
-        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Mesas e cadeiras</b><span>Espaço para ficar à vontade</span></button>
-        <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Decoração</b><span>Clima de festa</span></button>
+        <button class="tab" role="tab" id="t0" aria-selected="true" aria-controls="stage"><b>Fachada</b><span>Esquina laranja e preta, fácil de achar</span></button>
+        <button class="tab" role="tab" id="t1" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Letreiro e sombra</b><span>Letreiro grande e árvores na calçada</span></button>
+        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="stage" tabindex="-1"><b>Logo e endereço</b><span>Placa azul da QN 15B, Conjunto 3</span></button>
       </div>
       <div class="stage" id="stage" role="tabpanel" aria-live="polite">
-        <img class="on" src="img/fachada.jpg" alt="Fachada da loja com letreiro preto e paredes laranja">
-        <img src="img/entrada.jpg" alt="Entrada da loja à sombra de uma árvore, com placa Estamos funcionando" loading="lazy">
-        <img src="img/mesas.jpg" alt="Cliente sentado em uma mesa na varanda da loja" loading="lazy">
-        <img src="img/decoracao.jpg" alt="Entrada da loja decorada com balões laranja e pretos" loading="lazy">
-        <div class="cap"><h3 id="capT">Fachada</h3><p id="capD">O letreiro preto com a coroa da marca e as paredes laranja deixam a loja fácil de achar na QN 15B.</p></div>
+        <img class="on" src="img/fachada.jpg" alt="Esquina da loja com letreiro preto e paredes laranja">
+        <img src="img/letreiro.jpg" alt="Letreiro grande da Barril Dobrado ao lado de árvores, com a placa da QN 15B ao fundo" loading="lazy">
+        <img src="img/logo-placa.jpg" alt="Logo com coroa no letreiro e placa azul da QN 15B, Conjunto 3" loading="lazy">
+        <div class="cap"><h3 id="capT">Fachada</h3><p id="capD">Na esquina da QN 15B, Conjunto 3, o letreiro preto com o nome e o lema da loja e as paredes laranja deixam tudo fácil de achar.</p></div>
       </div>
     </div>
   </section>
@@ -611,10 +615,10 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 <script>
 /* ===== CONFIGURAÇÃO DA LOJA: preencha aqui ===== */
 const CONFIG = {
-  whatsapp: "",            // só números com DDI e DDD. Ex.: "5561999999999"
+  whatsapp: "5561994066501",            // só números com DDI e DDD. Ex.: "5561999999999"
   phone: "",               // telefone para exibir e ligar. Ex.: "(61) 3333-4444"
-  hours: "",               // texto exibido. Ex.: "Seg a Dom, 8h às 23h"
-  openAt: "", closeAt: "", // horário para a etiqueta "Aberto agora". Ex.: "08:00" e "23:00"
+  hours: "Seg a Dom, 10h às 00h",               // texto exibido. Ex.: "Seg a Dom, 8h às 23h"
+  openAt: "10:00", closeAt: "00:00", // horário para a etiqueta "Aberto agora". Ex.: "08:00" e "23:00"
   lat: -15.895899, lng: -48.045096, // coordenadas da loja (mapa OpenStreetMap)
   promo: "",               // promoção da semana. Ex.: "Gelo grátis em compras acima de R$ 50"
   menu: []                 // cardápio. Ex.: [{cat:"Cervejas", items:[{n:"Lata 350 ml", p:"R$ 5,00"}]}]
@@ -682,9 +686,9 @@ makeBubbles();
 /* ----- hotspots da fachada ----- */
 const HS=[
  ['1 · Letreiro','Preto com a coroa da marca e o lema “Sua resenha começa aqui!”. Dá para ver de longe.'],
- ['2 · Vitrine e balcão','Pelo vidro você já vê as prateleiras e a geladeira. É aqui que você faz o pedido.'],
- ['3 · Mesas e cadeiras','Cadeiras na varanda para tomar sua gelada com calma e boa companhia.'],
- ['4 · Escada de entrada','Alguns degraus com corrimão levam até a varanda e a porta da loja.']
+ ['2 · Vitrine e balcão','Pelo vidro dá para ver as garrafas nas prateleiras. É aqui que você faz o pedido.'],
+ ['3 · Placa da QN 15B','A placa azul na esquina mostra QN 15B, Conjunto 3. Use como referência para chegar.'],
+ ['4 · Escada de entrada','Degraus com corrimão levam até a varanda e a porta da loja.']
 ];
 $$('.hs').forEach(b=>b.addEventListener('click',()=>{
   const i=+b.dataset.i; $$('.hs').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -693,10 +697,9 @@ $$('.hs').forEach(b=>b.addEventListener('click',()=>{
 
 /* ----- ambientes (abas) ----- */
 const ENV=[
- ['Fachada','O letreiro preto com a coroa da marca e as paredes laranja deixam a loja fácil de achar na QN 15B.'],
- ['Entrada e sombra','Uma árvore faz sombra na frente da loja. Tem corrimão na escada e uma placa avisando quando estamos funcionando.'],
- ['Mesas e cadeiras','Mesas na varanda para quem quer ficar, conversar e tomar a gelada sem pressa.'],
- ['Decoração','Balões laranja e pretos nas cores da marca. Um clima de festa para qualquer dia.']
+ ['Fachada','Na esquina da QN 15B, Conjunto 3, o letreiro preto com o nome e o lema da loja e as paredes laranja deixam tudo fácil de achar.'],
+ ['Letreiro e sombra','O letreiro grande avisa de longe, e as árvores da rua fazem sombra na calçada em frente à loja.'],
+ ['Logo e endereço','A logo com a coroa no letreiro e a placa azul da QN 15B, Conjunto 3, ajudam a confirmar que você chegou.']
 ];
 const tabs=$$('.tab'), imgs=$$('.stage img');
 function setTab(i,focus){
@@ -868,4 +871,5 @@ syncVid();
 applyPrefs();
 </script>
 
-</body></html>
+</body>
+</html>
